@@ -1,0 +1,246 @@
+name: ttp-postgresql-citus
+services:
+  coordinator:
+    image: citusdata/citus:14.2.0
+    hostname: coordinator
+    restart: unless-stopped
+    mem_limit: 768m
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Keep the supplied root .env file}
+      POSTGRES_DB: ttp_crm
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ttp_crm
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    command:
+    - postgres
+    - -c
+    - shared_preload_libraries=citus
+    - -c
+    - citus.enable_statistics_collection=off
+    - -c
+    - max_prepared_transactions=128
+    - -c
+    - shared_buffers=64MB
+    - -c
+    - max_connections=120
+    volumes:
+    - coordinator:/var/lib/postgresql
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -h 127.0.0.1 -U postgres -d ttp_crm
+      interval: 3s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+    ports:
+    - 127.0.0.1:5432:5432
+  worker1:
+    image: citusdata/citus:14.2.0
+    hostname: worker1
+    restart: unless-stopped
+    mem_limit: 768m
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Keep the supplied root .env file}
+      POSTGRES_DB: ttp_crm
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ttp_crm
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    command:
+    - postgres
+    - -c
+    - shared_preload_libraries=citus
+    - -c
+    - citus.enable_statistics_collection=off
+    - -c
+    - max_prepared_transactions=128
+    - -c
+    - shared_buffers=64MB
+    - -c
+    - max_connections=120
+    volumes:
+    - worker1:/var/lib/postgresql
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -h 127.0.0.1 -U postgres -d ttp_crm
+      interval: 3s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+    ports:
+    - 127.0.0.1:5433:5432
+  worker2:
+    image: citusdata/citus:14.2.0
+    hostname: worker2
+    restart: unless-stopped
+    mem_limit: 768m
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Keep the supplied root .env file}
+      POSTGRES_DB: ttp_crm
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ttp_crm
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    command:
+    - postgres
+    - -c
+    - shared_preload_libraries=citus
+    - -c
+    - citus.enable_statistics_collection=off
+    - -c
+    - max_prepared_transactions=128
+    - -c
+    - shared_buffers=64MB
+    - -c
+    - max_connections=120
+    volumes:
+    - worker2:/var/lib/postgresql
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -h 127.0.0.1 -U postgres -d ttp_crm
+      interval: 3s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+    ports:
+    - 127.0.0.1:5434:5432
+  worker3:
+    image: citusdata/citus:14.2.0
+    hostname: worker3
+    restart: unless-stopped
+    mem_limit: 768m
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Keep the supplied root .env file}
+      POSTGRES_DB: ttp_crm
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ttp_crm
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    command:
+    - postgres
+    - -c
+    - shared_preload_libraries=citus
+    - -c
+    - citus.enable_statistics_collection=off
+    - -c
+    - max_prepared_transactions=128
+    - -c
+    - shared_buffers=64MB
+    - -c
+    - max_connections=120
+    volumes:
+    - worker3:/var/lib/postgresql
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -h 127.0.0.1 -U postgres -d ttp_crm
+      interval: 3s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
+    ports:
+    - 127.0.0.1:5435:5432
+  api1:
+    profiles:
+    - scale
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      NODE_ENV: development
+      AUTO_MIGRATE: 'false'
+      AUTO_REGISTER_WORKERS: 'false'
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@coordinator:5432/ttp_crm
+      DB_POOL_MAX: 12
+    depends_on:
+      coordinator:
+        condition: service_healthy
+      worker1:
+        condition: service_healthy
+      worker2:
+        condition: service_healthy
+      worker3:
+        condition: service_healthy
+  api2:
+    profiles:
+    - scale
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      NODE_ENV: development
+      AUTO_MIGRATE: 'false'
+      AUTO_REGISTER_WORKERS: 'false'
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@coordinator:5432/ttp_crm
+      DB_POOL_MAX: 12
+    depends_on:
+      coordinator:
+        condition: service_healthy
+      worker1:
+        condition: service_healthy
+      worker2:
+        condition: service_healthy
+      worker3:
+        condition: service_healthy
+  api3:
+    profiles:
+    - scale
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      NODE_ENV: development
+      AUTO_MIGRATE: 'false'
+      AUTO_REGISTER_WORKERS: 'false'
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@coordinator:5432/ttp_crm
+      DB_POOL_MAX: 12
+    depends_on:
+      coordinator:
+        condition: service_healthy
+      worker1:
+        condition: service_healthy
+      worker2:
+        condition: service_healthy
+      worker3:
+        condition: service_healthy
+  gateway:
+    profiles:
+    - scale
+    image: nginx:1.28-alpine
+    ports:
+    - 127.0.0.1:8000:80
+    volumes:
+    - ./infra/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+    - api1
+    - api2
+    - api3
+volumes:
+  coordinator: null
+  worker1: null
+  worker2: null
+  worker3: null

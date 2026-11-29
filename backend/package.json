@@ -1,0 +1,45 @@
+{
+  "name": "ttp-crm-backend",
+  "version": "1.0.0",
+  "description": "AI CRM with PostgreSQL and Citus distributed tables",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node server.js --seed",
+    "db:start": "docker compose -f ../compose.yaml up -d --wait",
+    "db:stop": "docker compose -f ../compose.yaml stop",
+    "db:status": "node scripts/database-demo.js status",
+    "db:verify": "node scripts/database-demo.js verify",
+    "db:migrate": "node scripts/database-demo.js migrate",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "load:seed": "node scripts/load-test.js seed",
+    "load:test": "node scripts/load-test.js run",
+    "db:failure": "node scripts/database-demo.js failure"
+  },
+  "keywords": [
+    "crm",
+    "postgresql",
+    "citus",
+    "distributed",
+    "ai"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@google/genai": "^1.9.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "pg": "^8.16.3",
+    "helmet": "^8.1.0",
+    "express-rate-limit": "^8.2.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}
